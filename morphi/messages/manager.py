@@ -13,6 +13,22 @@ from morphi.libs import packages
 class Manager(object):
     """Manages translations"""
 
+    def gettext(self, string, **variables):
+        translations = self.translations
+
+        # translate string
+        translated_string = (
+            string
+            if translations is None
+            else translations.gettext(string)
+        )
+
+        return (
+            translated_string
+            if not variables
+            else translated_string.format(**variables)
+        )
+
     def __init__(self, dirname=None, locales=None, domain=None, package_name=None):
         self._locales = None
         self.translations = None
@@ -24,6 +40,25 @@ class Manager(object):
         # `locales` has a setter that depends on the other values, so needs to be
         # initialized last
         self.locales = locales
+
+    def ngettext(self, singular, plural, num, **variables):
+        variables.setdefault('num', num)
+
+        string_to_translate = (
+            singular
+            if num == 1
+            else plural
+        )
+        return self.gettext(string_to_translate, **variables)
+
+    def lazy_gettext(self, string, **variables):
+        return speaklater.make_lazy_string(self.gettext, string, **variables)
+
+    def lazy_ngettext(self, singular, plural, num, **variables):
+        return speaklater.make_lazy_string(self.ngettext, singular, plural, num, **variables)
+
+    def _translations_loader(self, *args, **kwargs):
+        return load_translations(*args, **kwargs)
 
     @property
     def locales(self):
@@ -47,28 +82,6 @@ class Manager(object):
             self.translations = self._translations_loader(self.dirname, self.locales,
                                                           self.domain, self.package_name)
 
-    def gettext(self, string, **variables):
-        translations = self.translations
-
-        # translate string
-        translated_string = (
-            string
-            if translations is None
-            else translations.gettext(string)
-        )
-
-        return (
-            translated_string
-            if not variables
-            else translated_string.format(**variables)
-        )
-
-    def lazy_gettext(self, string, **variables):
-        return speaklater.make_lazy_string(self.gettext, string, **variables)
-
-    def lazy_ngettext(self, singular, plural, num, **variables):
-        return speaklater.make_lazy_string(self.ngettext, singular, plural, num, **variables)
-
     def _mo_finder(self, domain=None, localedir=None, languages=None, all=False,
                    package_name=None, extension='mo'):
         if domain is None:
@@ -88,19 +101,6 @@ class Manager(object):
             package_name=package_name,
             extension=extension
         )
-
-    def ngettext(self, singular, plural, num, **variables):
-        variables.setdefault('num', num)
-
-        string_to_translate = (
-            singular
-            if num == 1
-            else plural
-        )
-        return self.gettext(string_to_translate, **variables)
-
-    def _translations_loader(self, *args, **kwargs):
-        return load_translations(*args, **kwargs)
 
 
 def find_mo_filename(domain=None, localedir=None, languages=None, all=False,  # noqa: C901
