@@ -10,7 +10,7 @@ import speaklater
 from morphi.libs import packages
 
 
-class Manager(object):
+class Manager():
     """Manages translations"""
 
     def __init__(self, dirname=None, locales=None, domain=None, package_name=None):
