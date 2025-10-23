@@ -117,15 +117,13 @@ def find_mo_filename(domain=None, localedir=None, languages=None, all=False,  # 
 
     for attempted_domain in (None, domain, package_name):
         if not attempted_domain:
-            attempted_domain = babel.support.Translations.DEFAULT_DOMAIN
+            pass
 
         for attempted_package_name in (
                 None,
                 package_name
         ):
             filename = None
-
-            attempted_dirnames = [localedir]
             if package_name:
                 attempted_dirnames.extend([
                     'locale',
@@ -138,8 +136,6 @@ def find_mo_filename(domain=None, localedir=None, languages=None, all=False,  # 
                     if attempted_package_name is not None
                     else None
                 )
-                filename = gettext_find(attempted_domain, attempted_dirname, languages,
-                                        all, path_exists=path_exists, extension=extension)
                 if filename:
                     break
 
