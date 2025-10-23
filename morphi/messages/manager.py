@@ -103,57 +103,88 @@ class Manager(object):
         return load_translations(*args, **kwargs)
 
 
-def find_mo_filename(domain=None, localedir=None, languages=None, all=False,  # noqa: C901
-                     package_name=None, extension='mo'):
+def find_mo_filename(domain=None, localedir=None, languages=None, all=False,
+    package_name=None, extension='mo'):
     """
     Search the filesystem and package for an appropriate .mo file, and return the path
     (or `None`, if not found)
     """
-    if languages is not None:
-        if not isinstance(languages, (list, tuple)):
-            languages = [languages]
-
-        languages = [str(language) for language in languages]
-
-    for attempted_domain in (None, domain, package_name):
-        if not attempted_domain:
-            attempted_domain = babel.support.Translations.DEFAULT_DOMAIN
-
-        for attempted_package_name in (
-                None,
-                package_name
-        ):
-            filename = None
-
-            attempted_dirnames = [localedir]
-            if package_name:
-                attempted_dirnames.extend([
-                    'locale',
-                    'i18n'
-                ])
-
-            for attempted_dirname in attempted_dirnames:
-                path_exists = (
-                    packages.enclose_package_path_exists(package_name)
-                    if attempted_package_name is not None
-                    else None
-                )
-                filename = gettext_find(attempted_domain, attempted_dirname, languages,
-                                        all, path_exists=path_exists, extension=extension)
-                if filename:
-                    break
-
-            if filename:
-                break
-
-        if filename:
-            break
-
-    # `filename` could be an empty string or an empty list; if so, normalize it to `None`
-    if not filename:
-        return None
-
-    return filename
+    import os
+    import locale
+    
+    # Set default values
+    if domain is None:
+        domain = 'messages'
+    
+    if extension is None:
+        extension = 'mo'
+    
+    # Get languages to search for
+    if languages is None:
+        languages = []
+        # Try to get language from environment
+        lang = locale.getdefaultlocale()[0]
+        if lang:
+            languages.append(lang)
+            # Also try the base language (e.g., 'en' from 'en_US')
+            if '_' in lang:
+                languages.append(lang.split('_')[0])
+    
+    if not isinstance(languages, (list, tuple)):
+        languages = [languages]
+    
+    found_files = []
+    
+    # Search in filesystem if localedir is provided
+    if localedir and os.path.isdir(localedir):
+        for lang in languages:
+            # Standard gettext path: localedir/lang/LC_MESSAGES/domain.extension
+            mo_path = os.path.join(localedir, lang, 'LC_MESSAGES', f'{domain}.{extension}')
+            if os.path.isfile(mo_path):
+                if all:
+                    found_files.append(mo_path)
+                else:
+                    return mo_path
+    
+    # Search in package if package_name is provided
+    if package_name:
+        try:
+            import pkg_resources
+            for lang in languages:
+                # Try to find the file in the package
+                resource_path = f'locale/{lang}/LC_MESSAGES/{domain}.{extension}'
+                try:
+                    if pkg_resources.resource_exists(package_name, resource_path):
+                        mo_path = pkg_resources.resource_filename(package_name, resource_path)
+                        if all:
+                            found_files.append(mo_path)
+                        else:
+                            return mo_path
+                except:
+                    # If pkg_resources fails, try importlib.resources (Python 3.7+)
+                    try:
+                        import importlib.util
+                        import importlib.resources
+                        if importlib.util.find_spec(package_name):
+                            try:
+                                with importlib.resources.path(package_name, '') as package_path:
+                                    mo_path = os.path.join(package_path, 'locale', lang, 'LC_MESSAGES', f'{domain}.{extension}')
+                                    if os.path.isfile(mo_path):
+                                        if all:
+                                            found_files.append(mo_path)
+                                        else:
+                                            return mo_path
+                            except:
+                                pass
+                    except ImportError:
+                        pass
+        except ImportError:
+            pass
+    
+    if all:
+        return found_files if found_files else None
+    
+    return None
 
 
 def get_mo_data(dirname=None, locales=None, domain=None, package_name=None):
