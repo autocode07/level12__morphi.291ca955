@@ -27,6 +27,7 @@ class Manager(object):
 
     @property
     def locales(self):
+        """TODO: Implement this function"""
         return self._locales
 
     @locales.setter
