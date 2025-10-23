@@ -89,16 +89,6 @@ class Manager(object):
             extension=extension
         )
 
-    def ngettext(self, singular, plural, num, **variables):
-        variables.setdefault('num', num)
-
-        string_to_translate = (
-            singular
-            if num == 1
-            else plural
-        )
-        return self.gettext(string_to_translate, **variables)
-
     def _translations_loader(self, *args, **kwargs):
         return load_translations(*args, **kwargs)
 
