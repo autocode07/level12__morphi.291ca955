@@ -107,12 +107,6 @@ class CompileJson(babel.messages.frontend.compile_catalog, object):
         messages.sort()
 
         jscatalog = {}
-        for message in messages:
-            message_id = message.id
-            if isinstance(message_id, (tuple, list)):
-                message_id = message_id[0]
-
-            jscatalog[message_id] = message.string
 
         jscatalog[""] = {
             'language': str(catalog.locale),
