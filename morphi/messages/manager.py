@@ -164,9 +164,6 @@ def get_mo_data(dirname=None, locales=None, domain=None, package_name=None):
     mo_filename = find_mo_filename(localedir=dirname, languages=locales,
                                    domain=domain, package_name=package_name)
 
-    if mo_filename is None:
-        return None
-
     openers = []
 
     if package_name is not None:
