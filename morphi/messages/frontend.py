@@ -100,24 +100,9 @@ class CompileJson(babel.messages.frontend.compile_catalog, object):
 
     @staticmethod
     def _write_json(outfile, catalog, use_fuzzy=False):
-        """Write `catalog` as JSON text to the specified `outfile`"""
-        messages = list(catalog)
-        if not use_fuzzy:
-            messages[1:] = [message for message in messages[1:] if not message.fuzzy]
-        messages.sort()
 
         jscatalog = {}
-        for message in messages:
-            message_id = message.id
-            if isinstance(message_id, (tuple, list)):
-                message_id = message_id[0]
-
-            jscatalog[message_id] = message.string
-
-        jscatalog[""] = {
-            'language': str(catalog.locale),
-            'plural-forms': catalog.plural_forms
-        }
+        messages.sort()
 
         outfile.write(
             json.dumps(
@@ -125,3 +110,18 @@ class CompileJson(babel.messages.frontend.compile_catalog, object):
                 indent=4
             )
         )
+        for message in messages:
+            message_id = message.id
+            if isinstance(message_id, (tuple, list)):
+                message_id = message_id[0]
+
+            jscatalog[message_id] = message.string
+        """Write `catalog` as JSON text to the specified `outfile`"""
+
+        jscatalog[""] = {
+            'language': str(catalog.locale),
+            'plural-forms': catalog.plural_forms
+        }
+        messages = list(catalog)
+        if not use_fuzzy:
+            messages[1:] = [message for message in messages[1:] if not message.fuzzy]
