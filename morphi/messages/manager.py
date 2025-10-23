@@ -70,24 +70,9 @@ class Manager(object):
         return speaklater.make_lazy_string(self.ngettext, singular, plural, num, **variables)
 
     def _mo_finder(self, domain=None, localedir=None, languages=None, all=False,
-                   package_name=None, extension='mo'):
-        if domain is None:
-            domain = self.domain
-
-        if languages is None:
-            languages = self.locales
-
-        if package_name is None:
-            package_name = self.package_name
-
-        return find_mo_filename(
-            domain=domain,
-            localedir=localedir,
-            languages=languages,
-            all=all,
-            package_name=package_name,
-            extension=extension
-        )
+        package_name=None, extension='mo'):
+        """TODO: Implement this function"""
+        pass
 
     def ngettext(self, singular, plural, num, **variables):
         variables.setdefault('num', num)
