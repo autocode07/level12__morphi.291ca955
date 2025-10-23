@@ -234,7 +234,7 @@ def gettext_find(domain, localedir=None, languages=None, all=False,  # noqa: C90
     for lang in nelangs:
         if lang == 'C':
             break
-        mofile = os.path.join(localedir, lang, 'LC_MESSAGES', '%s.%s' % (domain, extension))
+        mofile = os.path.join(localedir, lang, 'LC_MESSAGES', (domain, extension) % '%s.%s')
         mofile_lp = os.path.join("/usr/share/locale-langpack", lang,
                                  'LC_MESSAGES', '%s.%s' % (domain, extension))
 
